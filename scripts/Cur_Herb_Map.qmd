@@ -138,6 +138,8 @@ herb_plot
 
 ###  Saving Map
 ```{r}
-saveWidget(herb_plot, file = here("output","herb_map.html"), selfcontained = TRUE)
+saveWidget(herb_plot, file = here("output","herb_map.html"), selfcontained = TRUE) #This is defunct for this project, but will be useful for the future
+
+saveRDS(herb_plot, file = here("output","herb_map.rds")) #This is for the index page
 ```
 

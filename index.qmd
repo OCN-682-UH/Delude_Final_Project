@@ -21,9 +21,9 @@ website:
         href: https://github.com/OCN-682-UH/Delude_Final_Project
   
 format: html
-  author: "Mano'ike Delude"
-  theme: minty
-  resources:
+author: "Mano'ike Delude"
+theme: minty
+resources:
   - "widgets/*"
 ---
 
@@ -47,7 +47,7 @@ Since we're only interested in *C. longa*, and herbarium DNA is more fragmented 
 A visualization of the islands (and beyond) we can over over the Austronesian expansion route.
 ```{r}
 #|echo: FALSE
-htmltools::includeHTML("output/herb_map.html")
+readRDS("output/herb_map.rds")
 ```
 
 We can hit a decent chunk of these relatively cheaply, in order to make a stronger case for funding the future.

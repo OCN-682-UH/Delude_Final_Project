@@ -1,6 +1,7 @@
 ---
 title: "Problems"
 format: html
+author: Mano'ike Delude
 theme: minty
 ---
 
