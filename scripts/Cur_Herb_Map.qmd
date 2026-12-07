@@ -11,7 +11,7 @@ theme: minty
 
 In order to answer the origins of Hawai'ian turmeric, we must extract DNA from specific islands at specific points in time. Lucky for us, botanists of the past have been preserving plant tissue for over a century! I selected these three US-based Herbariums to search through for their sampling policies and their centralized locations. The resulting map will display gaps in the Pacific Island chains where the specimen search will have to be done with direct communication to local herbariums. These gaps will also inform where future herbarium digitization efforts are needed. \
 
-#### Section where I glaze GBIF
+#### Herbarium General Info
 
 (@) National Tropical Botanical Garden (NTBG)
 A collection of botanical gardens in Hawai'i (and the Kampong in Florida) that have a 96k+ preserved plant specimen collection.
@@ -29,15 +29,9 @@ library(tidyverse)
 library(jsonlite)
 library(here)
 library(PNWColors)
-library(sf)
 library(lubridate)
 library(leaflet)
-library(maps)
-library(mapdata)
 library(countrycode)
-library(rnaturalearth)
-library(rnaturalearthdata)
-library(giscoR)
 library(htmlwidgets)
 ```
 
