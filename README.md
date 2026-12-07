@@ -53,7 +53,7 @@ A list of chloroplast primers we used in generating sequencing data for this pro
 
 ###  [treeio, tidytree, and ggtree](https://yulab-smu.top/treedata-book/)
 
-I love these two so much, they are my bffs, my ride or dies. Gone are the days (last semester) where I manually highlight a printed tree or make a million boxes in google slides to pretty-up my outputs\
+I love these three so much, they are my bffs, my ride or dies. Gone are the days (last semester) where I manually highlight a printed tree or make a million boxes in google slides to pretty-up my outputs\
 \
 treeio handles most phylogenetic output files and allows one to add dataframes (with the help of tidytree) to it via the treedata object, which is then just... ready to use with ggtree! \
 ![Flowchart of all the things it handles.](https://yulab-smu.top/treedata-book/img/treeio-diagram.png) 
