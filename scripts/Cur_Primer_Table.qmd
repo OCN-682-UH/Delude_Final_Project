@@ -1,8 +1,5 @@
 ---
 title: "Cur_Primer_Table"
-format: html
-author: Mano'ike Delude
-theme: minty
 ---
 
 #  This script generates a publication-ready spplemental table of the primers used to amplify our sequencing data.
@@ -38,6 +35,7 @@ primers_clean <- primers |>
 
 ###  Primer Table
 ```{r}
+options(knitr.kable.NA = '')
 kable(
   primers_clean,
   col.names = c("Primer ID", "Sequence", "Tm", "Size", "Nearby Gene"),

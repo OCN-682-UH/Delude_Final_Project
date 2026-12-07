@@ -1,8 +1,5 @@
 ---
 title: "Cur_Herb_Map"
-format: html
-author: Mano'ike Delude
-theme: minty
 ---
 
 #  This is the script to render a map of herbarium specimen targets

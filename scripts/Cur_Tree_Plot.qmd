@@ -1,8 +1,5 @@
 ---
 title: "Cur_Tree_Plot"
-format: html
-author: Mano'ike Delude
-theme: minty
 ---
 
 #  This is the script to plot my phylogenetic trees
