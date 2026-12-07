@@ -1,0 +1,4 @@
+- source: project
+  posit-connect-cloud:
+    - id: 01a252a3-6afd-4a31-509b-96d5ec1fad28
+      url: https://connect.posit.cloud/mdelude/content/01a252a3-6afd-4a31-509b-96d5ec1fad28
