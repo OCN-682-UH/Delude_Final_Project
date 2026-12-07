@@ -22,17 +22,17 @@ Most of this data is available through public information, the tree/primer data 
 
 ###  Cur_Herb_Map.qmd Dataset Info
 
-In order to answer the origins of Hawai'ian turmeric, we must extract DNA from specific islands at specific points in time. Lucky for us, botanists of the past have been preserving plant tissue for over a century! I selected these three US-based Herbariums to search through for their sampling policies and their centralized locations. The resulting map will display gaps in the Pacific Island chains where the specimen search will have to be done with direct communication to local herbariums. These gaps will also inform where future herbarium digitization efforts are needed. \
+In order to answer the origins of Hawai'ian turmeric, we must extract DNA from specific islands at specific points in time. Lucky for us, botanists of the past have been preserving plant tissue for over a century! I selected these three US-based Herbariums to search through for their sampling policies and their centralized locations. The resulting map will display gaps in the Pacific Island chains where the specimen search will have to be done with direct communication to local herbariums. These gaps will also inform where future herbarium digitization efforts are needed.
 
 ####  Herbarium General Info
 
-(@) National Tropical Botanical Garden (NTBG)
+**National Tropical Botanical Garden** (NTBG)
 A collection of botanical gardens in Hawai'i (and the Kampong in Florida) that have a 96k+ preserved plant specimen collection. List downloaded from NTBG's own herbarium database
 
-(@) Missouri Botanical Garden (MO)
+**Missouri Botanical Garden** (MO)
 A global botanical preservation site that contains over 7.5 million specimens. List downloaded from the Global Biodeversity Information Facility (GBIF).
 
-(@) New York Botanical Garden (NYBG)
+**New York Botanical Garden** (NYBG)
 The largest Herbarium in the Western Hemisphere, it contains over 7.8 million preserved specimens.  List downloaded from GBIF.
 
 ###  Cur_Tree_Plot Dataset Info
@@ -56,7 +56,7 @@ A list of chloroplast primers we used in generating sequencing data for this pro
 I love these two so much, they are my bffs, my ride or dies. Gone are the days (last semester) where I manually highlight a printed tree or make a million boxes in google slides to pretty-up my outputs\
 \
 treeio handles most phylogenetic output files and allows one to add dataframes (with the help of tidytree) to it via the treedata object, which is then just... ready to use with ggtree! \
-![Flowchart of all the things it handles.](https://yulab-smu.top/treedata-book/img/treeio-diagram.png) \
+![Flowchart of all the things it handles.](https://yulab-smu.top/treedata-book/img/treeio-diagram.png) 
 
 Using ggtree, we can use all the normal ggplot2 verbs in conjunction with treedata specific ones to generate beautiful, coherent visualizations.
 
@@ -72,10 +72,9 @@ Makes an intractable html widget map of earth. Visualizing this data in a static
 
 ##  Un-automatable steps
 
-There's ways to tie in the GBIF search system into R, but using a shared database's processing power while troubleshooting code is a waste of resources. \
-I did my search and downloaded the lists once. I don't expect them to change since I already cut off the dates after the 2000s in my search
+There's ways to tie in the GBIF search system into R, but using a shared database's processing power while troubleshooting code is a waste of resources. 
+I did my search and downloaded the lists once. I don't expect them to change since I already cut off the dates after the 2000s in my search. \
 \
 Since the structure of our phylogentic trees will change visually as the dataset changes, they'll each have to have their own geoms tweaked to look good. \
 \
 Converting ISO-2-Codes for country names into coordinates for the leaflet map turned out to be so convoluted and bloated to do with sf/rnaturalearth that it was much more efficient to import a simple list. \
-\
