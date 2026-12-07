@@ -78,3 +78,4 @@ I did my search and downloaded the lists once. I don't expect them to change sin
 Since the structure of our phylogentic trees will change visually as the dataset changes, they'll each have to have their own geoms tweaked to look good. \
 \
 Converting ISO-2-Codes for country names into coordinates for the leaflet map turned out to be so convoluted and bloated to do with sf/rnaturalearth that it was much more efficient to import a simple list.
+

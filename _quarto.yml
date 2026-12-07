@@ -9,7 +9,7 @@ website:
   navbar:
     right:
       - text: Home
-        href: Overview.qmd
+        href: index.qmd
     left:
       - text: Waimanalo Trees
         href: scripts/Cur_Tree_Plot.qmd
