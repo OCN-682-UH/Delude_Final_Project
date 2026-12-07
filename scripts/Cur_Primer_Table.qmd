@@ -1,0 +1,48 @@
+---
+title: "Cur_Primer_Table"
+format: html
+author: Mano'ike Delude
+theme: minty
+---
+
+#  This script generates a publication-ready spplemental table of the primers used to amplify our sequencing data.
+
+###  Libraries
+```{r}
+library(tidyverse)
+library(here)
+library(knitr)
+library(kableExtra)
+```
+
+###  Importing Data
+```{r}
+primers <- read_csv(here("data","Primer List.csv"))
+```
+
+###  Filtering out unused primers
+```{r}
+#We need to drop the unused primers from the master list, they come in as strikethroughs in excel, but that doesn't translate into .csv
+
+#Put all the primers in a variable list, we can add and subtract easliy from here instead of making a messy pipe later.
+primers_to_remove <- c("Cur22", "Cur23", "Cur29")
+
+#making the patter where we use primers from above and add the F/R to catch both
+pattern <- str_c(str_c(primers_to_remove, collapse = "|"), "[FR]$")
+
+#Clean list without unused primers
+primers_clean <- primers |>
+  filter_out(str_detect(primer_name, pattern))|>
+  select(!ordered) #This is a leftover column from the design -> ordering process
+```
+
+###  Primer Table
+```{r}
+kable(
+  primers_clean,
+  col.names = c("Primer ID", "Sequence", "Tm", "Size", "Nearby Gene"),
+  align = "clllc"
+) |>
+  footnote(general = "PCR primers used to amplify variable cpDNA")
+```
+

@@ -1,0 +1,161 @@
+---
+title: "Cur_Tree_Plot"
+format: html
+author: Mano'ike Delude
+theme: minty
+---
+
+#  This is the script to plot my phylogenetic trees
+
+###  Background and Dataset information
+
+While answering the broader question about the history of *Curcuma longa* (commonly: Turmeric) as the crop was migrated across the pacific, we must first determine if the variable regions of the *Curcuma* family's chloroplast genome can differentiate *Curcuma* species, and also contain enough variability among *longa* cultivars. As an ancient crop from the Indian subcontinent, *Curcuma* has a plethora of historic mis-identifactions that contribute to an individual cultivar's taxonomic uncertainty. An uncertainty that's included in UH's very own Turmeric germplasm at CARES Waimanalo.
+
+Though a popular modern crop, *Curcuma longa* was already brought to Hawai'i via Polynesian voyagers. Many places claim to have the original 'Olena, yet no genetic research has been done to verify those claims. To uncover the truth, a dive into the genetic material stored in Herbarium museums must be done. But before destructive sampling, we must be sure that the regions we have are informative. While Herbarium storage preserves phenotypic data, it isn't optimized for long-term DNA reclamation, so the fragments will be shorter and degraded. Fortunately, many copies of the Chloroplast plasmid are present in plant cells, so the target regions will be easier to sequence.
+
+This dataset contain the sequencing results of the CARES Waimanalo's *Curcuma* families, as well as the Reference Sequences for *Curcuma longa* (NC_042886.1), and Ginger (CM031528.1) to serve as an outgroup. Assembly, alignment, and tree construction were done in Geneious. Full is from 14mB of Sanger sequencing, and Trimmed is from a subset of 4mB.
+
+Labeling data is from a Master Sample excel sheet, imported as a .csv.
+
+###  Libraries
+```{r}
+#| message: FALSE
+library(tidyverse)
+library(here)
+library(PNWColors)
+library(ggtree) #A package for viewing and manupluating phylogenetic trees within the ggplot2 library
+library(tidytree) #A package for manipulating phylogenetic tree data within the tidyverse libraries
+library(treeio) #A package that contains the base treedata data types in order to handle a wide variety of phylogenetic software inputs. It's beneficial to implement this so the code is more versatile. The treedata subtype is important for adding metadata from other dataframes (i.e. inner_join() labels to more metadata) so we can reduce hard-coding the plotting output
+```
+
+###  Functions
+```{r}
+#The following function will clean the tree labels based on the Sample Master List IDs
+
+#tree, the treedata object
+#id, the cleaned string vector to pattern match against. ex:
+
+    #id <- pull(tidy_cur_labels, Harc_ID) |>
+    #  discard(is.na)
+
+clean_tree_labels <- function(tree, ids) {
+  #Step 1 is to put the chr vector into a single string with a separator
+        pattern <- str_c( "(?<![A-Za-z0-9])(",
+                           str_c(str_escape(ids), collapse = "|"),
+                          ")(?![A-Za-z0-9])") #a kinda messy way to make sure we don't overwrite samples with the same first letter
+        
+  #Step 2 is manipulates the treedata's label entries
+        as_tibble(tree) |>
+          #coalesce leaves labels that don't match the str_extract alone. That way the resulting tree will show where mismatches in the original files are.
+        mutate(label = coalesce(str_extract(label, regex(pattern, ignore_case = TRUE)), label)) |>
+          #some of the cases don't match between files so they have to get ignored with regex
+        as.treedata() #restore object to treedata
+}
+
+```
+
+
+###  Importing Data
+```{r}
+file_f <- here("data","phylogenetic trees","cur_contig_full_bays.nex") |>
+read.mrbayes() #convert the .nexus file to a treedata object
+
+file_t <- here("data","phylogenetic trees","cur_contig_trimmed_bays.nex") |>
+read.mrbayes()
+
+#Display the data to make sure the import worked
+get.tree(file_f)
+get.tree(file_t)
+
+```
+Seems like the trees uploaded properly!
+
+###  Importing Labeling Data
+```{r}
+cur_labels <- read_csv(here("data","Turmeric Samples Master List.csv"))
+head(cur_labels)
+```
+We can see that the excel file comes in untidy. Those extra rows are important for importing metadata for herbarium specimens. Our important columns for the tree are the Harc_ID (our lab labels) and the Identified_As column.\
+\
+Org_ID contains cultivar names.
+
+###  Cleaning Labeling and Tree Data
+```{r}
+tidy_cur_labels <- select(cur_labels, Harc_ID, Org_ID, Identified_As, From_Accession) |>
+                  mutate(Harc_ID = str_to_upper(Harc_ID)) #added to cover any funky Excel business
+#The tip labels from the treedata contain extraneous classifier tags leftover from assembly and alignment, so we need to tidy those strings so they can join properly
+
+#Luckily, treedata can be turned into a tibble and tree-ted with any normal tidyverse verbs!
+id <- pull(tidy_cur_labels, Harc_ID) |> #create a vector of all acceptable IDs
+      discard(is.na) #the tidytree uses NAs for node points when turned into a tibble so they the labeling IDs have to not interact with them
+
+tidy_tree_full <- clean_tree_labels(file_f, id)
+tidy_tree_trimmed <- clean_tree_labels(file_t, id)
+
+#Moved the label tidying step to a function since it's repeated more than once.
+
+```
+
+###  Joining Labeling Data with Tree Data
+```{r}
+#Join the metadata from the Master List with the treedata so we can match it easily in ggtree
+
+tree_plotdat_full <- as_tibble(tidy_tree_full) |>
+                    left_join(tidy_cur_labels, by = join_by(label == Harc_ID), keep = FALSE) |>
+                    as.treedata() #return object to treedata
+
+tree_plotdat_trim <- as_tibble(tidy_tree_trimmed) |>
+                    left_join(tidy_cur_labels, by = join_by(label == Harc_ID), keep = FALSE) |>
+                    as.treedata() #return object to treedata
+
+#tree_validation <- as_tibble(file_f)
+ #^ uncomment this to make sure your tree matches the input file, you do this by checking that Nodes are still the same, and that labels don't repeat.
+```
+
+###  Plotting Tree Data
+```{r}
+fill_pal <- pnw_palette("Sailboat", 11, type = "continuous")
+
+plot1 <- ggtree(tree_plotdat_full, layout = "roundrect") +
+   geom_tiplab(aes(label = Org_ID), size = 3.5, align = TRUE) + #changes the tip labels from Harc_ID to common name
+   theme_void() +
+   scale_x_continuous(expand = expansion(mult = c(0.05, 0.4))) +
+   geom_label(aes(x=branch, label=Identified_As, fill=Identified_As), size = 3, hjust = -0.1) +
+   scale_fill_manual(values = fill_pal) +
+   labs(title = "Phylogenetic Tree of Curcuma sp.",
+        subtitle = "Baysian analysis of 14mB of chloroplast DNA") +
+   theme(legend.position = "none")
+  
+
+plot2 <- ggtree(tree_plotdat_trim, layout = "roundrect") +
+   geom_tiplab(aes(label = Org_ID), size = 3.5, align = TRUE) + #changes the tip labels from Harc_ID to common name
+   theme_void() +
+   scale_x_continuous(expand = expansion(mult = c(0.05, 0.4))) +
+   geom_label(aes(x=branch, label=Identified_As, fill=Identified_As), size = 3, hjust = -0.1) +
+   scale_fill_manual(values = fill_pal) +
+   labs(title = "Phylogenetic Tree of Curcuma sp.",
+        subtitle = "Baysian analysis of 4mB of chloroplast DNA") +
+   theme(legend.position = "none") 
+
+```
+
+###  Saving Plots
+```{r}
+ggsave(plot = plot1,
+  filename = "Tree_Full.png",
+  path = here("output"),
+  width = 8,
+  height = 5,
+  units = "in",
+  dpi = 300,
+  bg = "white")
+
+ggsave(plot = plot2,
+  filename = "Tree_Trimmed.png",
+  path = here("output"),
+  width = 8,
+  height = 5,
+  units = "in",
+  dpi = 300,
+  bg = "white")
+```

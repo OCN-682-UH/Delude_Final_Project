@@ -1,0 +1,22 @@
+---
+title: "Problems"
+format: html
+theme: minty
+---
+
+#  This document is the list of problems and solutions I had to overcome for this coding project
+
+(@)  .newick files' extraneous bootstrap trees don't display properly
+Solution: switch to .nexus files and use baysian trees
+
+(@)  Combining lab labels with the analysis labels overwrites the same beginning letter IDs (i.e. B_Full, BI_Full, BB_Full all become B)
+Soluction: coalesce() to handle NAs and unmmatched labels, using regex() to make stringr case-agnostic
+
+(@) The GBIF .csvs come read in as a single column dataframe
+Solution: use read_tsv() since they use a tab delimiter instead of a traditional comma-separated one
+
+(@) The two letter ISO country codes have to be converted to Latitude and Longitude
+Solution: after many hours throwing hands with sf and rnaturalearth, the simplest solution is to use and external dataframe from https://gist.github.com/sindresorhus/1341699
+
+(@) Leaflet polygons don't map across the Date Line
+Solution: Use an ifelse statement to mutate all longitudes below zero (west of 0) + 360.

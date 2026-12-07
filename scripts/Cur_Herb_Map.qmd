@@ -1,0 +1,149 @@
+---
+title: "Cur_Herb_Map"
+format: html
+author: Mano'ike Delude
+theme: minty
+---
+
+#  This is the script to render a map of herbarium specimen targets
+
+###  Dataset Information
+
+In order to answer the origins of Hawai'ian turmeric, we must extract DNA from specific islands at specific points in time. Lucky for us, botanists of the past have been preserving plant tissue for over a century! I selected these three US-based Herbariums to search through for their sampling policies and their centralized locations. The resulting map will display gaps in the Pacific Island chains where the specimen search will have to be done with direct communication to local herbariums. These gaps will also inform where future herbarium digitization efforts are needed. \
+
+#### Section where I glaze GBIF
+
+(@) National Tropical Botanical Garden (NTBG)
+A collection of botanical gardens in Hawai'i (and the Kampong in Florida) that have a 96k+ preserved plant specimen collection.
+
+(@) Missouri Botanical Garden (MO)
+A global botanical preservation site that contains over 7.5 million specimens
+
+(@) New York Botanical Garden (NYBG)
+The largest Herbarium in the Western Hemisphere, it contains over 7.8 million preserved specimens
+
+###  Libraries
+```{r}
+#| message: FALSE
+library(tidyverse)
+library(jsonlite)
+library(here)
+library(PNWColors)
+library(sf)
+library(lubridate)
+library(leaflet)
+library(maps)
+library(mapdata)
+library(countrycode)
+library(rnaturalearth)
+library(rnaturalearthdata)
+library(giscoR)
+library(htmlwidgets)
+```
+
+###  Importing Data
+```{r}
+ntbg_csv <- read_csv(here("data","herbarium","ptbg_herbarium.csv"))
+
+nybg_csv <- read_tsv(here("data","herbarium","nybg_herbarium.csv"))
+
+mo_csv <- read_tsv(here("data","herbarium","mo_herbarium.csv"))
+```
+
+The GBIF-origin dfs are tidier so I'll be mutating the NTBG one into those. \
+
+If a sample doesn't have any spatial-identifying information then it's not useful for phylogeographic analysis, and will be omitted
+
+###  Cleaning and Joining
+```{r}
+#We must create a tidy dataframe to pass to the mapping functions
+ntbg_clean <- ntbg_csv |>
+    rename(species = `NTBG Plant Name`,
+           eventDate = `Collection Date`,
+           institutionCode = `Herbarium Name`,
+           countryCode = Country,
+           recordedBy = `Collector Name`,
+           stateProvince = State) |>
+  
+    mutate(eventDate = ymd(eventDate),
+           year = year(eventDate),
+           month = month(eventDate),
+           day = day(eventDate))
+
+#Lingering mismatched data types
+mo_csv$catalogNumber  <- as.character(mo_csv$catalogNumber)
+mo_csv$eventDate <- as.Date(mo_csv$eventDate)
+nybg_csv$eventDate <- as.Date(nybg_csv$eventDate)
+
+comb_herb <- mo_csv |>
+    full_join(nybg_csv) |>
+    full_join(ntbg_clean) |>
+    filter_out(is.na(countryCode) | 
+              ((countryCode == "US") & ((stateProvince != "Hawaii") & (stateProvince != "HI")))) 
+                #removes entries that contain an NA country code, or in the inclusive programming sense a US country code that isn't from Hawaii. We are not interested in specimens that come from the mainland US.
+
+```
+###  Hard-coding the 2-letter country codes to a latitude and longitude
+```{r}
+#this comes from https://gist.github.com/sindresorhus/1341699
+
+df_lat <- fromJSON(here("data","country_matrix","countrycode-latlong-array.json")) |>
+  as_tibble() |>
+  slice(-2) |> #remove longitude
+  pivot_longer(cols = everything(),
+               names_to = "countryCode",
+               values_to = "lat") |>
+  mutate(countryCode = str_to_upper(countryCode))
+
+df_long <- fromJSON(here("data","country_matrix","countrycode-latlong-array.json")) |>
+  as_tibble() |>
+  slice(-1) |> #remove longitude
+  pivot_longer(cols = everything(),
+               names_to = "countryCode",
+               values_to = "long") |>
+  mutate(countryCode = str_to_upper(countryCode))
+
+two_code_clean <- full_join(df_lat,df_long) |>
+  mutate(lat = as.numeric(lat),
+         long = as.numeric(long))
+
+
+```
+
+
+###  Joining Data with Map
+```{r}
+herb_count <- comb_herb |>
+  count(countryCode, name = "n_occurrences") |>
+#counts the # of herbaria available per country
+  left_join(two_code_clean) |>
+  mutate(lat = if_else(countryCode == "US", 19.8968, lat),
+         long = if_else(countryCode == "US", -155.5828, long)) |>
+  mutate(long = if_else(long < 0, long + 360, long))
+
+```
+
+###  Mapping
+```{r}
+# Show a CUSTOM circle at each position. Size defined in Pixel. Size does not change when you zoom
+herb_plot =leaflet(data = herb_count) |>
+   addTiles() |>
+   setView(lng = 180, lat = 0, zoom = 2) |>
+   addCircleMarkers(
+      ~long, ~lat, 
+      radius=~log(n_occurrences*14) , 
+      color=~ifelse(herb_count$n_occurrences>0 , "orange", "red"),
+      stroke = TRUE, 
+      fillOpacity = 0.2,
+      popup = ~paste0(
+      "<b>Country:</b> ", as.character(countryCode), "<br>",
+      "<b>Count:</b> ", n_occurrences)
+   ) 
+herb_plot
+```
+
+###  Saving Map
+```{r}
+saveWidget(herb_plot, file = here("output","herb_map.html"), selfcontained = TRUE)
+```
+

@@ -1,0 +1,27 @@
+---
+project:
+  type: website
+  
+website:
+  title: "Curcuma Phylogenetics Project Update"
+  page-footer: "Made with Quarto and 255mg of caffeine"
+  navbar:
+    right:
+      - text: Home
+        href: Overview.qmd
+    left:  
+      - text: Waimanalo Trees
+        href: scripts/Cur_Tree_Plot.qmd
+      - text: Herbarium Hitlist
+        href: scripts/Cur_Herb_Map.qmd
+      - text: Primer Table
+        href: scripts/Cur_Primer_Table.qmd
+    tools:
+      - icon: github
+        href: https://github.com/OCN-682-UH/Delude_Final_Project
+  
+format: html
+  author: "Mano'ike Delude"
+  theme: minty
+---
+
