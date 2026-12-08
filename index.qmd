@@ -20,7 +20,7 @@ Since we're only interested in *C. longa*, and herbarium DNA is more fragmented 
 
 ##  Distribution of *Curcuma* herbarium specimens we can get from 3 herbariums.
 
-A visualization of the islands (and beyond) we can over over the Austronesian expansion route.
+A visualization of the islands (and beyond) we can cover over the Austronesian expansion route.
 ```{r}
 #|echo: FALSE
 readRDS("output/herb_map.rds")
@@ -54,7 +54,7 @@ I received improperly stored (no silica) leaf tissue from my coworker's friends 
 \
 While the DNA appears to be clean and abundant, I'm having issues with getting good PCR results from some of these.
 \
-It appears to be agnostic to how good the extraction curve is. [This sample](output/photos/nano_plx.jpg), while having a low 260/230 (likely smaller chem contamination), amplified easily. Whereas [this sample](output/photos/nano_plh), despite the better numbers, doesn't always amplify. \
+It appears to be agnostic to how good the extraction curve is. [This sample](output/photos/nano_plx.jpg), while having a low 260/230 (likely smaller chem contamination), amplified easily. Whereas [this sample](output/photos/nano_plh.jpg), despite the better numbers, doesn't always amplify. \
 
 There's also a few spots where (my hunch) is the secondary structure of the dsDNA fragments repeatably interfere with the Sanger reaction. \
 
